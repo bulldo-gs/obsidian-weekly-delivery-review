@@ -14,6 +14,10 @@ files:
     type: note
   - path: BDGS Delivery register.md
     type: note
+  - path: Monday report closeout.md
+    type: note
+  - path: Templates/Weekly report release.md
+    type: note
 ---
 
 # Weekly delivery review

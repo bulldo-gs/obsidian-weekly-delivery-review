@@ -48,3 +48,5 @@ sort by description
 | December 20 | PRESS-21 | BIND-07 |
 
 A December 15 completion still counts as outstanding on December 13. In [[BDGS Delivery register]], move PRESS-21’s completion date from December 15 to December 12. The first week should now show both proofs finished. The second should show no completed job. BIND-07 stays outstanding in both weeks.
+
+For a Monday report assembled from linked Sheets, open [[Monday report closeout]] before quoting a combined total.
