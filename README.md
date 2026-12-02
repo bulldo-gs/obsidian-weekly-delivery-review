@@ -15,3 +15,5 @@ To bring a spreadsheet into the review, import **register.csv** into Google Shee
 ## Is Monday’s number ready to report?
 
 A sale appeared on Sunday, but one desk has certified only the previous week. [Compare the 08:50 and 09:05 decisions](Monday%20report%20closeout.md), try the partner worksheet, then use the [Obsidian release-note template](Templates/Weekly%20report%20release.md) to record a separate decision for your next report.
+
+[Check the producer counts against the reviewer’s tab in n8n](Monday%20report%20closeout.md#check-the-source-and-the-release-decision-in-n8n). The included workflow reads the two public practice ranges and keeps a held count separate from a verified zero.

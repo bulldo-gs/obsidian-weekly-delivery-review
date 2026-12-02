@@ -1,0 +1,194 @@
+{
+  "id": "bdgsTwoTabRead01",
+  "name": "Check two Google Sheets tabs before reporting",
+  "nodes": [
+    {
+      "id": "f0d7a6f5-d5fd-51aa-9f77-a31156e15da5",
+      "name": "Start report check",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "id": "6ac1c9e5-6a1e-5b99-99e3-97c2e4344985",
+      "name": "Collect both tab reads",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "append"
+      },
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "id": "ebdd79f9-8184-5f3c-b3b0-fe6758edbb39",
+      "name": "Read Producer closeouts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://docs.google.com/spreadsheets/d/1BLUY3XMFYBxJiLD4IgdiZgahkJh9dujAyNm2pKHyAJ4/gviz/tq?tqx=out:csv&headers=1&gid=1582050169&range=A3:F5",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "cb703b81-731a-544d-a005-68290f8099b0",
+      "name": "Rows from Producer closeouts",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "position": [
+        460,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "adf185cb-e682-50c5-9a20-816e4eadda68",
+      "name": "Read Report decisions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://docs.google.com/spreadsheets/d/1BLUY3XMFYBxJiLD4IgdiZgahkJh9dujAyNm2pKHyAJ4/gviz/tq?tqx=out:csv&headers=1&gid=1449011636&range=A11:C13",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "position": [
+        220,
+        230
+      ]
+    },
+    {
+      "id": "c37ae145-3b7d-500d-a2b8-69648466ed50",
+      "name": "Rows from Report decisions",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "position": [
+        460,
+        230
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c4f60cae-1ed2-5253-9b46-db57d330fbfd",
+      "name": "Verify sources and show decisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function indexRows(items, idColumn, requiredColumns) {\n  const indexed = new Map();\n  for (const { json: row } of items) {\n    if (!requiredColumns.every(name => name in row) || !row[idColumn]) {\n      throw new Error('Missing row or header for ' + idColumn + '. Check the tab and range of that read.');\n    }\n    const id = row[idColumn];\n    if (indexed.has(id)) throw new Error('Repeated source ID in one tab: ' + id);\n    indexed.set(id, row);\n  }\n  return indexed;\n}\nconst byProducer = indexRows($('Rows from Producer closeouts').all(), 'Source ID',\n  ['Owner declaration', 'Accepted sales in closed period']);\nconst byReport = indexRows($('Rows from Report decisions').all(), 'Expected source ID', ['Release decision']);\nif (!byProducer.size || byReport.size !== byProducer.size) throw new Error('The two tab rosters differ or a tab is empty.');\nreturn Array.from(byProducer, ([id, source]) => {\n  const report = byReport.get(id);\n  if (!report) throw new Error('The report has no row for source ' + id);\n  const count = report['Publishable count'];\n  return { json: {sourceId: id, producerTab: 'Source closeouts', producerCount: source['Accepted sales in closed period'],\n    reviewTab: 'Monday report', decision: report['Release decision'], publishableCount: count === undefined || count === '' ? null : count} };\n});"
+      },
+      "position": [
+        950,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Start report check": {
+      "main": [
+        [
+          {
+            "node": "Read Producer closeouts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Report decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Producer closeouts": {
+      "main": [
+        [
+          {
+            "node": "Rows from Producer closeouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows from Producer closeouts": {
+      "main": [
+        [
+          {
+            "node": "Collect both tab reads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Report decisions": {
+      "main": [
+        [
+          {
+            "node": "Rows from Report decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows from Report decisions": {
+      "main": [
+        [
+          {
+            "node": "Collect both tab reads",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Collect both tab reads": {
+      "main": [
+        [
+          {
+            "node": "Verify sources and show decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
