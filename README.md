@@ -9,3 +9,5 @@ To bring a spreadsheet into the review, import **register.csv** into Google Shee
 [Printable instructions and downloadable kit](https://bulldo.gs/demos/weekly-delivery-review/) · [Obsidian Tasks query examples](https://publish.obsidian.md/tasks/Queries/Examples)
 
 [Open two client dashboards with identically named Goals notes](https://bulldo.gs/demos/weekly-delivery-review/#client-goals). Download and extract the project folders to keep both link targets with the register.
+
+[Try a late maintenance inspection in Obsidian Tasks](https://bulldo.gs/demos/weekly-delivery-review/#maintenance). A Sheets register creates four task lines. Complete them to compare a fixed inspection day with service due one week after the last visit.
